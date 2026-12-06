@@ -71,14 +71,6 @@ across all variants.
 
 ## End-to-end import check
 
-`scripts/test-android-appium.sh` builds and installs the selected llmd variant, pushes the model
-to Downloads, and imports it through the system document picker. It then installs the independent
-IPC sample, authorizes it, and verifies health, model listing, text chat, and image chat through
-the exported Binder service.
-
-```bash
-ANDROID_UDID=<device-serial> scripts/test-android-appium.sh
-```
-
-The IPC sample can select the Debug, Release, Alpha, or E2E llmd package at runtime. Use `--e2e`
-to exercise the minified, debug-signed llmd variant.
+See the [Android Appium test instructions](../DEVELOPMENT.md#android-appium-端到端测试) for
+device prerequisites, the required model path, and build variant options. The IPC sample can
+select the Debug, Release, Alpha, or E2E llmd package at runtime.
