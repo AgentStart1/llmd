@@ -70,7 +70,7 @@ Android 13 及以上版本中，MainActivity 在分配所选引擎前请求通�
 
 ### Android Appium 端到端测试
 
-准备已连接的设备、指定的非空 `.litertlm` 模型、ADB 和带 UiAutomator2 驱动的 Appium。开始安装、推送或测试前，调用方先取得并持有设备侧测试锁。设备锁在测试入口外管理，脚本可直接运行。
+准备已连接的设备、指定的非空 `.litertlm` 模型、ADB 和带 UiAutomator2 驱动的 Appium。同一设备上的安装、模型推送和测试需要串行执行。
 
 默认构建并原地安装 debug APK（`com.storytellerf.llmd.debug`）。脚本把模型推到设备 Downloads，通过系统文档选择器导入，显式选择模型并等待服务就绪。随后通过独立 IPC 示例完成授权，验证健康、模型清单、文本生成和图片生成。安装保留应用数据，不允许版本降级。会话强制启动所选变体，避免操作其他已安装的变体。
 
