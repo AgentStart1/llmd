@@ -2,7 +2,7 @@
 
 ## 开发环境
 
-- 根 Cargo 工作区要求 Rust 1.88 或更新版本，Tauri 应用要求 Rust 1.90 或更新版本。
+- 根 Cargo 工作区要求 Rust 1.88 或更新版本，Tauri 应用要求 Rust 1.92 或更新版本。
 - CLI 和桌面端构建需要 libclang。若不在默认搜索路径，设置 `LIBCLANG_PATH`。`Cargo.toml` 中固定的 `litertlm-rs` 版本决定使用的 `litertlm-sys`。默认构建从上游下载并校验 LiteRT-LM 原生库，再复制到 Cargo 可执行文件旁。
 - Windows 使用 MSVC target。LiteRT-LM 提供 Windows、Linux 和 Apple Silicon macOS 的桌面预构建库。Intel macOS 无预构建包。分发桌面应用时须包含原生库，`app/src-tauri` 下的平台 Tauri 配置负责打包。
 - 前端使用支持 Vite 的 Node.js 版本（20.19+ 的 20.x 或 22.12+），用 `npm --prefix app ci` 安装锁定的依赖。更新 npm 依赖时，同步 `app/package-lock.json` 和 `app/pnpm-lock.yaml`。
@@ -40,7 +40,7 @@ Android Kotlin 检查需要已生成并同步覆盖配置的 Gradle 项目。验
 
 ### 构建与源码归属
 
-Android 源码在 `app/src-tauri/android`，Gradle 和 Kotlin 的生成覆盖配置在其中的 `patches` 目录。`app/src-tauri/gen/android` 是 Tauri 生成的 Gradle 工作区，已由 Git 忽略。Tauri 2.12 生成 Gradle 9.6.1 / AGP 9.3.1 项目，目标为 Android API 37。Android 检查前安装该 SDK 平台，并使用 CI 配置中的 JDK 21。维护中的 Android 库和 IPC 示例将 Java 与 Kotlin 编译到 JVM 17。
+Android 源码在 `app/src-tauri/android`，Gradle 和 Kotlin 的生成覆盖配置在其中的 `patches` 目录。`app/src-tauri/gen/android` 是 Tauri 生成的 Gradle 工作区，已由 Git 忽略。Tauri 2.13 生成 Gradle 9.9.2 / AGP 9.5.2 项目，目标为 Android API 37。Android 检查前安装该 SDK 平台，并使用 CI 配置中的 JDK 21。维护中的 Android 库和 IPC 示例将 Java 与 Kotlin 编译到 JVM 17。
 
 首次生成或更新 Tauri CLI 和 Rust crate 后，从仓库根目录执行：
 
