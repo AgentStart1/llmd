@@ -34,7 +34,7 @@ Dependabot 每周检查 GitHub Actions、`app` 的 npm、两个 Cargo 项目，�
 
 Android Kotlin 检查需要已生成并同步覆盖配置的 Gradle 项目。验证完成后运行 `git diff --check`。
 
-[Test 工作流](.github/workflows/test.yml)在 pull request、main 推送和手动触发时运行。main 上的运行建立 Rust 依赖缓存，后续 pull request 可恢复。Linux host 检查同时缓存根工作区的 `target` 和 `app/src-tauri/target`，Windows 打包仅缓存后者。Android debug 验证和主分支 Alpha 打包以不同键缓存 `app/src-tauri/target`，两者的目标产物使用不同 profile。缓存还包含 Cargo registry/git 下载。Rust 缓存 action 保留依赖，排除工作区输出和增量编译状态。main 检查通过后调用[共享构建](.github/workflows/build.yml)上传 Alpha APK。[发布工作流](.github/workflows/android-release.yml)只在发布 Release 时从标签重新打包，不运行测试或使用 Actions 依赖缓存。衡量时间收益时，比较冷、热运行，并计入缓存恢复与保存耗时及大小。
+[Test 工作流](.github/workflows/test.yml)在 pull request、main 推送和手动触发时运行。main 上的运行建立 Rust 依赖缓存，后续 pull request 可恢复。Linux host 检查同时缓存根工作区的 `target` 和 `app/src-tauri/target`，Windows 打包仅缓存后者。Android debug 验证和主分支 Alpha 打包以不同键缓存 `app/src-tauri/target`，两者的目标产物使用不同 profile。缓存还包含 Cargo registry/git 下载。Rust 缓存 action 保留依赖，排除工作区输出和增量编译状态。main 检查通过后调用[共享构建](.github/workflows/build.yml)上传 Alpha APK。[发布工作流](.github/workflows/android-release.yml)只在发布 Release 时从标签重新打包，只读恢复依赖缓存，不重复运行测试。衡量时间收益时，比较冷、热运行，并计入缓存恢复与保存耗时及大小。
 
 ## Android 开发与验证
 
