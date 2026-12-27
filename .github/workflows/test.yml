@@ -5,15 +5,6 @@ on:
   # Seed the same cache scopes that pull requests restore from their base branch.
   push:
     branches: ["main"]
-    paths:
-      - "app/**"
-      - "cli/**"
-      - "crates/**"
-      - "scripts/**"
-      - "Cargo.toml"
-      - "Cargo.lock"
-      - ".github/workflows/android-release.yml"
-      - ".github/workflows/test.yml"
   pull_request:
     branches: ["main"]
     paths:
@@ -25,6 +16,8 @@ on:
       - "Cargo.lock"
       - ".github/workflows/android-release.yml"
       - ".github/workflows/test.yml"
+      - ".github/workflows/build.yml"
+      - ".github/actions/setup-node/**"
 
 jobs:
   test:
@@ -51,17 +44,13 @@ jobs:
       - name: Cache Rust
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           shared-key: host-linux-v1
           workspaces: |
             . -> target
             app/src-tauri -> target
 
-      - name: Set up Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "20"
-          cache: npm
-          cache-dependency-path: app/package-lock.json
+      - uses: ./.github/actions/setup-node
 
       - name: Install frontend dependencies
         working-directory: app
@@ -96,15 +85,11 @@ jobs:
       - name: Cache Rust
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           shared-key: host-windows-v1
           workspaces: app/src-tauri -> target
 
-      - name: Set up Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "20"
-          cache: npm
-          cache-dependency-path: app/package-lock.json
+      - uses: ./.github/actions/setup-node
 
       - name: Configure libclang
         shell: pwsh
@@ -143,6 +128,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-read-only: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable
@@ -152,15 +139,11 @@ jobs:
       - name: Cache Rust
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           shared-key: android-debug-v1
           workspaces: app/src-tauri -> target
 
-      - name: Set up Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "20"
-          cache: npm
-          cache-dependency-path: app/package-lock.json
+      - uses: ./.github/actions/setup-node
 
       - name: Install frontend dependencies
         working-directory: app
@@ -191,3 +174,17 @@ jobs:
 
       - name: Check Android Rust
         run: ./scripts/check-static.sh --android-rust
+
+  package:
+    needs: [test, desktop-e2e, android-compile]
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+    with:
+      use-cache: true
+    secrets:
+      ALIAS: ${{ secrets.ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+      STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
