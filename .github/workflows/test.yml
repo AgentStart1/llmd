@@ -1,23 +1,10 @@
 name: Test
 
 on:
-  workflow_dispatch:
-  # Seed the same cache scopes that pull requests restore from their base branch.
-  push:
-    branches: ["main"]
   pull_request:
-    branches: ["main"]
-    paths:
-      - "app/**"
-      - "cli/**"
-      - "crates/**"
-      - "scripts/**"
-      - "Cargo.toml"
-      - "Cargo.lock"
-      - ".github/workflows/android-release.yml"
-      - ".github/workflows/test.yml"
-      - ".github/workflows/build.yml"
-      - ".github/actions/setup-node/**"
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
 
 jobs:
   test:
@@ -174,15 +161,3 @@ jobs:
 
       - name: Check Android Rust
         run: ./scripts/check-static.sh --android-rust
-
-  package:
-    needs: [test, desktop-e2e, android-compile]
-    if: github.event_name == 'push'
-    uses: ./.github/workflows/build.yml
-    permissions:
-      contents: read
-    secrets:
-      ALIAS: ${{ secrets.ALIAS }}
-      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-      STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
